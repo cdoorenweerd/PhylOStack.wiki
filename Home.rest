@@ -1,0 +1,3 @@
+Welcome to the PhylOStack cookbook pages.
+
+The instructions assume basic knowledge of working with OpenStack instances. See https://github.com/naturalis/openstack-docs/wiki .
