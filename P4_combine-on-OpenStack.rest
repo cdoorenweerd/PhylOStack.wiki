@@ -1,0 +1,68 @@
+This HOWTO explains how to use the Python P4 package to combine the support values of two phylogenetic trees on OpenStack with Ubuntu 14.04 LTS. For more information, see http://p4.nhm.ac.uk/examples/combine_supports.html
+
+Note: This HOWTO assumes you have installed the Python P4 package using the PhylOStack instructions and know how to connect via SSH, transfer files and use screen sessions.
+
+
+Preparing input data
+====================
+
+1. a NEXUS alignment file with taxa block that matches the taxa in the trees, named :code:`alignment.nex` in the example
+2. a primary tree file in Newick format, which will be used to plot the supports from the secondary tree on, named :code:`RAxML_bipartitions.BestBS.tre` in the example
+3. a secondary tree file in Newick format, named :code:`ExaBayes_ConsensusExtendedMajorityRuleNewick.myCons0.tre` in the example
+4. the P4 script that will combine the trees. Copy-paste the example below in a text editor and save it as :code:`combine.py`.
+
+.. code-block:: Python
+        
+    var.doCheckForAllGapColumns=False
+    a = func.readAndPop('alignment.nex')
+    # Now a.taxNames has the list we want
+    
+    var.nexus_doFastNextTok = False 
+    var.punctuation = var.phylip_punctuation
+    
+    tMaster = func.readAndPop('RAxML_bipartitions.BestBS.tre')
+    tSecondary = func.readAndPop('ExaBayes_ConsensusExtendedMajorityRuleNewick.myCons0.tre')
+    
+    tMaster.taxNames = a.taxNames
+    tSecondary.taxNames = a.taxNames
+    
+    # Split keys are numerical versions of the 'dot-star' split notation.
+    # The same split on the two trees would have the same split key.
+    tMaster.makeSplitKeys()
+    tSecondary.makeSplitKeys()
+    
+    # Make a dictionary, so that we can fish out nodes in the secondary tree
+    # given a split key.  Split keys are found on node branches, here
+    # n.br.
+    myDict = {}
+    for n in tSecondary.iterInternalsNoRoot():
+        myDict[n.br.splitKey] = n
+    
+    for nM in tMaster.iterInternalsNoRoot():
+        # Given a split key in the master tree, we can find the
+        # corresponding node in the secondary tree, using the split key with
+        # the dictionary.
+        nS = myDict.get(nM.br.splitKey)
+        # If there was none, then nS is None
+        if nS:
+            nM.name = '%s/%s' % (nM.name, nS.name)
+        else:
+            nM.name = '%s/-' % nM.name
+        #print nM.name
+    tMaster.writeNexus('combinedSupportsTree.nex')
+
+    
+Running the P4 combine script
+===============================
+
+Place the input files in a folder and copy this folder to the instance. SSH into the instance, navigate to the folder and run the script with:
+
+.. code-block:: sh
+    
+    p4 combine.py
+
+
+Results
+=======
+
+The result will be in a NEXUS format tree called :code:`combinedSupportsTree.nex`

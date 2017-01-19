@@ -1,0 +1,83 @@
+This HOWTO explains how to use the R Dendextend package to compare two phylogenetic trees on OpenStack with Ubuntu 14.04 LTS. For more information, see https://github.com/talgalili/dendextend
+
+
+Note: This HOWTO assumes you have installed R and the dendextend libraries using the PhylOStack instructions and know how to connect via SSH, transfer files and use screen sessions.
+
+
+Preparing input data
+====================
+
+1. two tree files in **newick format**, **rooted**, **ordered**, **without polytomies** and **matching taxon names**. It is best to have them **ultrametric**, but you can do that with the script if necessary. The trees are named :code:`firsttree.nwk` and :code:`secondtree.nwk` in the example. It is advisable to root and order the trees in FigTree, and export in newick format.
+2. the R script that runs dendextend, named :code:`dendextend.R`. Copy-paste the example below in a text editor and save it.
+
+.. code-block:: R
+    
+    # load required packages
+    library(ape)
+    library("dendextend")
+    library("dendextendRcpp")
+    
+    # read in tree files
+    tree1 <- read.tree("firsttree.nwk")
+    tree2 <- read.tree("secondtree.nwk")
+    
+    # if your trees are not ultrametric, use this and apply denextend command on ctree1 and ctree2
+    # if your trees are already ultrametric, use tree1 and tree2, you can skip this block
+    # lambda=1 indicates clock like diversification, a rough ultrametricization method
+    ctree1 <- chronos(tree1, lambda=1)
+    ctree2 <- chronos(tree2, lambda=1)
+    
+    # get measure of similary based on Robinson-Roulds distance (= symmetric distance)
+    entanglement(ctree1,ctree2)
+    
+    # create entanglement plot, pdf dimensions are in inches. lwd is tangle line width, cex the taxon label size
+    pdf("Dendextend_entanglement.pdf", width=7, height=7)
+    tanglegram(ctree1,ctree2, lwd=2, cex_main = 0.3)
+    dev.off()
+    
+    # Baker's Gamma index permutation test.
+    # P =/= 0 means trees are significantly different
+    # H0 = assuming fixed tree topologies
+    set.seed(23235)
+    H0 <- cor_bakers_gamma(ctree1, ctree1)
+    correlation_tree1_tree2 <- cor_bakers_gamma(ctree1, ctree2)
+    R <- 100
+    cor_bakers_gamma_results <- numeric(R)
+    dend_mixed <- ctree1
+    for(i in 1:R) {
+        dend_mixed <- sample.dendrogram(dend_mixed, replace = FALSE)
+        cor_bakers_gamma_results[i] <- cor_bakers_gamma(ctree1, dend_mixed)
+    }
+    pdf("BakersGamma.pdf", width=5, height=4)
+    plot(density(cor_bakers_gamma_results),
+        main = "Baker's gamma distribution under H0",
+        xlim = c(-1,1))
+    abline(v = 0, lty = 2)
+    abline(v = H0, lty = 2, col = 2)
+    abline(v = correlation_tree1_tree2, lty = 2, col = 4)
+    legend("topleft", legend = c("H0", "correlation_tree1_tree2"), fill = c(2,4))
+    title(sub = paste("One sided p-value:",
+                      "H0 =",  round(sum(the_cor < cor_bakers_gamma_results)/ R, 4),
+                      " ; correlation_tree1_tree2 =",  round(sum(the_cor2 < cor_bakers_gamma_results)/ R, 4)
+                      ))
+    dev.off()
+    
+
+
+Running the Dendextend R script
+===============================
+
+Place the input files in a folder and copy this folder to the instance. SSH into the instance, navigate to the folder, start a Screen session (if desired) and run the script with:
+
+.. code-block:: sh
+    
+    Rscript dendextend.R
+
+
+Results
+=======
+
+The result will be in a PDF called :code:`Dendextend_entanglement.pdf` and may look something like this, dotted branches indicate they are not present in both trees:
+
+.. image:: https://github.com/cdoorenweerd/Manuals/blob/master/imgs/dendextend_example1.png
+
