@@ -1,0 +1,43 @@
+This HOWTO explains how to use the Python P4 package to collapse nodes in a tree that fall below a set support value on OpenStack with Ubuntu 14.04 LTS. For more information, see http://p4.nhm.ac.uk/tutorial/collapse_nodes.html
+
+Note: This HOWTO assumes you have installed the Python P4 package using the PhylOStack instructions and know how to connect via SSH, transfer files and use screen sessions.
+
+
+Preparing input data
+====================
+
+1. a tree with integer support values (0-100) on branches in Newick format, which can be the RAxML output file with 'bipartitions' in the name. In the example the tree is named :code:`RAxML_bipartitions.BestBS.tre`
+2. the P4 script that will collapse the nodes. Copy-paste the example below in a text editor and save it as :code:`collapse.py`.
+
+.. code-block:: Python
+
+    # open tree, make sure filename is correct
+    read('RAxML_bipartitions.BestBS.tre')
+    t = var.trees[0]
+    
+    # make a list of nodes to collapse, here all nodes below 60 support, you can adjust this number here
+    toCollapse = [n for n in t.iterInternalsNoRoot() if int(n.name) < 60]
+    
+    # collapse these nodes
+    for n in toCollapse:
+        t.collapseNode(n)
+    
+    # write tree, edit the tree name if you wish
+    t.writeNexus('RAxML_bipartitions.BestBS.60.tre.nex')
+    
+
+    
+Running the P4 collapse script
+==============================
+
+Place the input files in a folder and copy this folder to the instance. SSH into the instance, navigate to the folder and run the script with:
+
+.. code-block:: sh
+    
+    p4 collapse.py
+
+
+Results
+=======
+
+The result will be in a NEXUS format tree called :code:`RAxML_bipartitions.BestBS.60.tre.nex`
