@@ -538,4 +538,4 @@ Now that all the input files have been generated, start a detached SCREEN sessio
 Results
 =======
 
-The folder named :code:`harvester` will contain a .zip archive with all the results. Calculate Evanno values and visualise the results with the online version of Structure Harvester at taylor0.biology.ucla.edu/structureHarvester
+The folder named :code:`harvester` will contain a .zip archive with all the results. Calculate Evanno values and visualise the results with the online version of Structure Harvester at http://taylor0.biology.ucla.edu/structureHarvester
