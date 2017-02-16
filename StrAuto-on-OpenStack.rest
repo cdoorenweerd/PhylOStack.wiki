@@ -71,7 +71,7 @@ Preparing input data
     missing = "-9"
     
     ## 10. Does the data file contain every individual on 2 lines (0) or 1 line (1). [Boolean]
-    onerowperind = 1 
+    onerowperind = 0 
     
     ## 11. Do the individuals have labels in the data file?  [Boolean]
     label = True
@@ -101,7 +101,7 @@ Preparing input data
     mapdist = False
     
     ## 20. Is the data in correct phase? [Boolean]
-    phase = True
+    phase = False
     
     ## 21. Is the phase information provided in the data? [Boolean]
     phaseinfo = False
@@ -516,7 +516,7 @@ Place the input files in a folder and copy this folder to the instance. SSH into
     python ./strauto_1.py
 
 
-If succesfull, this will generate the following files: :code:`mainparams`, :code:`extraparams`, :code:`structureCommands` and :code:`runstructure`. NOTE: if you do not have population label information in your datafile, you will need to edit the extraparams file with a text editor and set LOCISPOP to 0 in the line:
+Follow the instructions. If succesfull, this will generate the following files: :code:`mainparams`, :code:`extraparams`, :code:`structureCommands` and :code:`runstructure`. NOTE: if you do not have population label information in your datafile, you will need to edit the extraparams file with a text editor and set LOCISPOP to 0 in the line:
 
 .. code-block:: sh
     
