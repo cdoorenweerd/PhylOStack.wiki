@@ -15,7 +15,7 @@ Exabayes requires two mandatory files to run:
 
 and one optional if you wish to set partitions:
 
-3. a **text file**, in the example named :code:`partitions.txt`
+3. a **text file**, in the example named :code:`exabayespartitions.txt`. Note that the format of the partitionsfile in v1.5 has changed compared to previous versions: use foward slashes instead of backslashes.
 
 Configuration file
 ------------------
@@ -201,15 +201,15 @@ You can use the example below as a template.
 Defining partitions
 -------------------
 
-The partitions are defined in a separate text file called :code:`partitions.txt`, in RAxML format. For example:
+The partitions are defined in a separate text file called :code:`exabayespartitions.txt`, in RAxML format. For example:
 
 .. code-block:: sh
 
     DNA, 28SNep_921 = 1-921
     DNA, CAD2_415 = 922-1336
-    DNA, COI-COII_codon3 = 1337-2001, 2002-2637\3 
-    DNA, COI_codon12 = 1338-2001\3, 1339-2001\3
-    DNA, COII_codon12 = 2003-2637\3, 2004-2637\3
+    DNA, COI-COII_codon3 = 1337-2001, 2002-2637/3 
+    DNA, COI_codon12 = 1338-2001/3, 1339-2001/3
+    DNA, COII_codon12 = 2003-2637/3, 2004-2637/3
     DNA, EF1-alpha_Nep = 2638-3119
     DNA, Histon3 = 3120-3447
     DNA, IDH_MDH = 3448-4170, 4171-4576
@@ -221,7 +221,7 @@ Place the input files in a folder and copy this folder to the instance. Start a 
 
 .. code-block:: sh
 
-    mpirun -np 8 exabayes -f alignment.phy -m DNA -c config.nex -q partitions.txt -n myrun -s 123 -R 2 > screenoutput.log
+    mpirun -np 8 exabayes -f alignment.phy -m DNA -c config.nex -q exabayespartitions.txt -n myrun -s 123 -R 2 > screenoutput.log
 
 Where
 - -np specifies the number of cores to be used
@@ -245,10 +245,10 @@ Although the manual makes it sound promising, do not use -S, it will crash your 
 Run Results
 ===========
 
-When a run has finished, manually or automatically, you can make a consensus tree of the resulting trees file with the command below. You can also append this command directly after the exabayes command, separated by :code:`&&`.
+When a run has finished, manually or automatically, you can make a consensus tree of the resulting tree file(s) with the command below. You can also append this command directly after the exabayes command, separated by :code:`&&`.
 
 .. code-block:: sh
 
-    consense -f ExaBayes_topologies.myrun.0 -n myCons
+    consense -f ExaBayes_topologies.myrun.0 ExaBayes_topologies.myrun.1 -n myCons
 
 This results in both a newick and a nexus format consensus tree, indicated in the filename. Use Tracer on your local machine to examine the ESS values of the parameter files (all should be >100, better yet, >200). This is usually achieved after the runs have converged below 2%.
