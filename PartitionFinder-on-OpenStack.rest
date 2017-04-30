@@ -56,12 +56,12 @@ Place both input files in a folder and copy this folder to the instance. SSH int
 
 .. code-block:: sh
     
-    partitionfinder . --min-subset-size 250 && grep 'DNA, Subset' analysis/best_scheme.txt > partitions.txt
+    partitionfinder . --min-subset-size 250 && grep 'DNA, Subset' analysis/best_scheme.txt > partitions.txt && tr '\\' '/' < partitions.txt > exabayespartitions.txt
 
 - with RAxML
 
 .. code-block:: sh
 
-    partitionfinder . --raxml --min-subset-size 250 && grep 'DNA, Subset' analysis/best_scheme.txt > partitions.txt
+    partitionfinder . --raxml --min-subset-size 250 && grep 'DNA, Subset' analysis/best_scheme.txt > partitions.txt && tr '\\' '/' < partitions.txt > exabayespartitions.txt
 
 There will be a log.txt automatically created in the folder with the input files that you can tail. When the run is finished, the best partitioning scheme will be in :code:`inputfilesfolder/analysis/best_scheme.txt`. The grep part of the command outputs a file with the partitions in RAxML format in the inputfiles directory named :code:`partitions.txt`
