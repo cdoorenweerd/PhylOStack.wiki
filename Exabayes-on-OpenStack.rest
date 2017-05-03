@@ -201,7 +201,7 @@ You can use the example below as a template.
 Defining partitions
 -------------------
 
-The partitions are defined in a separate text file called :code:`exabayespartitions.txt`, in RAxML format. For example:
+The partitions are defined in a separate text file called :code:`exabayespartitions.txt` using a format similar to that of RaxML but with forward slashes instead of backslashes to separate codon positions. For example:
 
 .. code-block:: sh
 
@@ -249,6 +249,6 @@ When a run has finished, manually or automatically, you can make a consensus tre
 
 .. code-block:: sh
 
-    consense -f ExaBayes_topologies.myrun.0 ExaBayes_topologies.myrun.1 -n myCons
+    consense -f ExaBayes_topologies.run-0.myrun ExaBayes_topologies.run-1.myrun -n myCons
 
 This results in both a newick and a nexus format consensus tree, indicated in the filename. Use Tracer on your local machine to examine the ESS values of the parameter files (all should be >100, better yet, >200). This is usually achieved after the runs have converged below 2%.
