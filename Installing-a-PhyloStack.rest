@@ -46,4 +46,3 @@ The machine will reboot after installing all the software. The installation will
     bash /usr/local/PhylOStack/r_dendextend_bammtools.sh
 
 
-You can ignore the "unable to resolve host" messages, but do not ignore other errors! Store them  and always include them if you report an issue.
